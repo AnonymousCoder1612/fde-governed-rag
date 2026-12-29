@@ -1,0 +1,5 @@
+.venv/
+.env
+traces.db
+__pycache__/
+*.pyc

@@ -1,0 +1,5 @@
+ticket_id,customer_name,plan,amount_inr,days_since_purchase,email,status
+T-101,Aarav Sen,Standard,2400,10,aarav.sen@example.com,open
+T-102,Meera Nair,Annual,12000,12,meera.nair@example.com,open
+T-103,Rohan Das,Standard,4500,20,rohan.das@example.com,open
+T-104,Sneha Roy,Annual,18000,3,sneha.roy@example.com,open

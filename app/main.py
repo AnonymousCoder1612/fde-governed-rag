@@ -1,3 +1,5 @@
+import sqlite3
+from fastapi.middleware.cors import CORSMiddleware
 import csv
 import json
 import os
@@ -17,6 +19,20 @@ load_dotenv()
 init_db()
 
 app = FastAPI(title="FDE Governed RAG Audit Harness")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 MODEL = "gemini-3.5-flash-lite"
 
@@ -115,3 +131,35 @@ def ask(req: AskRequest):
 @app.get("/health")
 def health():
     return {"status": "ok", "model": MODEL}
+@app.get("/traces")
+def get_traces(limit: int = 30):
+    conn = sqlite3.connect("traces.db")
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        "SELECT * FROM traces ORDER BY id DESC LIMIT ?", (limit,)
+    ).fetchall()
+    conn.close()
+    result = []
+    for r in rows:
+        item = dict(r)
+        item["retrieved_chunks"] = json.loads(item["retrieved_chunks"])
+        item["proposed_action"] = json.loads(item["proposed_action"])
+        item["gate_reasons"] = json.loads(item["gate_reasons"])
+        result.append(item)
+    return result
+@app.get("/traces")
+def get_traces(limit: int = 30):
+    conn = sqlite3.connect("traces.db")
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        "SELECT * FROM traces ORDER BY id DESC LIMIT ?", (limit,)
+    ).fetchall()
+    conn.close()
+    result = []
+    for r in rows:
+        item = dict(r)
+        item["retrieved_chunks"] = json.loads(item["retrieved_chunks"])
+        item["proposed_action"] = json.loads(item["proposed_action"])
+        item["gate_reasons"] = json.loads(item["gate_reasons"])
+        result.append(item)
+    return result
